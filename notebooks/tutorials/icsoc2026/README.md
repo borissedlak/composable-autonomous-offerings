@@ -15,14 +15,9 @@ To reduce the experimental overhead of this tutorial, we do not actually run any
 
 ## Run in Google Colab
 
-Open the notebooks in order and select _Runtime > Run all_. Each notebook asks for access to your Google Drive, where it stores a copy of this repository so that later notebooks can read the files written by earlier ones. Wait until a notebook has finished before starting the next one.
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/borissedlak/composable-autonomous-offerings/blob/main/notebooks/tutorials/icsoc2026/icsoc2026_tutorial.ipynb)
 
-| Phase | Link |
-|---|---|
-| 1. Monitor | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/borissedlak/composable-autonomous-offerings/blob/main/notebooks/tutorials/icsoc2026/1_monitor_notebook.ipynb) |
-| 2. Analyze | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/borissedlak/composable-autonomous-offerings/blob/main/notebooks/tutorials/icsoc2026/2_analyze_notebook.ipynb) |
-| 3. Plan | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/borissedlak/composable-autonomous-offerings/blob/main/notebooks/tutorials/icsoc2026/3_plan_notebook.ipynb) |
-| 4. Execute | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/borissedlak/composable-autonomous-offerings/blob/main/notebooks/tutorials/icsoc2026/4_execute_notebook.ipynb) |
+Open the notebook and select _Runtime > Run all_. The first cell downloads this repository into the Colab session and installs the missing packages. Files written by the notebook are deleted when the session ends.
 
 ## Local setup
 
