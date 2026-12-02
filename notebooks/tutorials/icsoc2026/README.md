@@ -1,23 +1,33 @@
-# Distributed Intelligence in the Computing Continuum
+# Building Autonomous Elastic Services
 
-This tutorial describes a complete feedback cycle for an adaptive stream processing service that optimizes its performance throughout evolving requirements. The core phases of this cycle, following the traditional MAPE-K loop, are:
+**A Hands-on Walk through the MAPE-K Loop, from Telemetry to Actions**
 
-1. **Monitor**: Collect service telemetry
-2. **Analyze**: Regression analysis of structural knowledge
-3. **Plan**: Intent-based inference
-4. **Execute**: Service scaling
-
-Note that this abstract cycle can be implemented through various technologies and the ones presented in this tutorial present only one of many possibilities.
-
-![Friction_Gravity-SummerSOC_Cycle.jpg](img/Friction_Gravity-SummerSOC_Cycle.jpg)
-
-To reduce the experimental overhead of this tutorial, we do not actually run any physical services; instead, we operate on a prerecorded dataset that tracks the service behavior during runtime. Interested participants can find the complete experimental platform in this [repository](github.com/borissedlak/elastic-workbench).
-
-## Run in Google Colab
+ICSOC 2026 Tutorial · Boris Sedlak and Víctor Casamayor-Pujol
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/borissedlak/composable-autonomous-offerings/blob/main/notebooks/tutorials/icsoc2026/icsoc2026_tutorial.ipynb)
 
-Open the notebook and select _Runtime > Run all_. The first cell downloads this repository into the Colab session and installs the missing packages. Files written by the notebook are deleted when the session ends.
+## About
+
+Services on edge devices must meet their Service Level Objectives (e.g., latency < 100 ms) despite limited resources. Instead of only adding resources, this tutorial scales services along multiple dimensions, such as the quality of the processed data, and trades these dimensions off against each other.
+
+The notebook walks through a complete feedback cycle for adaptive stream processing services, following the MAPE-K loop:
+
+| Phase | What the notebook does | Tooling |
+|---|---|---|
+| **Monitor** | Collect service telemetry | Prometheus |
+| **Analyze** | Learn the structure between variables and train regression models | PC algorithm, polynomial regression, Gaussian processes |
+| **Plan** | Infer the configuration that best fulfills the SLOs | Regression model + SLO fulfillment |
+| **Execute** | Apply the configuration to the service | REST API |
+
+The abstract cycle can be implemented with many technologies; the ones used here are only one possibility.
+
+![MAPE-K cycle](img/Friction_Gravity-SummerSOC_Cycle.jpg)
+
+To keep the tutorial lightweight, no physical services run; the notebook operates on a prerecorded dataset of three stream processing services (QR code scanning with OpenCV, object detection with YOLO, and mobile mapping from Lidar data). The complete experimental platform is available in the [elastic-workbench](https://github.com/borissedlak/elastic-workbench) repository, and an [interactive demo](https://borissedlak.github.io/percom-demo-2026/) summarizes how the models are built and used for inference.
+
+## Run in Google Colab
+
+Click the badge above, then select _Runtime > Run all_. The first cell downloads this repository into the Colab session and installs the missing packages. Files written by the notebook are deleted when the session ends.
 
 ## Local setup
 
@@ -28,9 +38,21 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-
-Install the project dependencies:
+Install the project dependencies and Jupyter:
 
 ```bash
 pip install -r requirements.txt
+pip install jupyter
 ```
+
+Start the notebook from the repository root, so that the `agent` package can be imported:
+
+```bash
+PYTHONPATH=$(pwd) jupyter notebook notebooks/tutorials/icsoc2026/icsoc2026_tutorial.ipynb
+```
+
+## Files
+
+- `icsoc2026_tutorial.ipynb`: the tutorial notebook
+- `icsoc_tutorial_utils.py`: the steps the notebook calls (training, inference, tables, testbed calls)
+- `globals.py`: dataset paths and experiment parameters
