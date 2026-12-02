@@ -83,13 +83,35 @@ def load_metrics_preview(path) -> pd.DataFrame:
 
 # ---------------------------------------------------------------- Analyze
 
-def draw_causal_graph(df_preprocessed: pd.DataFrame, service_type: ServiceType, variables: List[str]) -> None:
-    """Learns a causal DAG over `variables` from the metrics of one service with the PC algorithm and draws it."""
+def learn_and_draw_causal_graph(df_preprocessed: pd.DataFrame, service_type: ServiceType, variables: List[str],
+                                algorithm: str = "PC") -> None:
+    """Learns a causal DAG over `variables` from the metrics of one service and draws it.
+    algorithm="PC" uses the PC algorithm of pgmpy; no other algorithm is implemented yet."""
+    import logging
+    import warnings
+
     import networkx as nx
-    from pgmpy.causal_discovery import PC
+    from tqdm import TqdmWarning
+
+    if algorithm != "PC":
+        raise ValueError(f"Unsupported structure learning algorithm '{algorithm}'; only 'PC' is implemented")
+
+    # pgmpy imports tqdm.auto, which warns when ipywidgets is missing; the progress bar is disabled below anyway
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", TqdmWarning)
+        from pgmpy.causal_discovery import PC
 
     df_service = df_preprocessed[df_preprocessed['service_type'] == service_type.value][variables]
-    dag = PC().fit(df_service).causal_graph_
+
+    # pgmpy logs the inferred data types at INFO level; keep only warnings and errors while fitting
+    pgmpy_logger = logging.getLogger("pgmpy")
+    previous_level = pgmpy_logger.level
+    pgmpy_logger.setLevel(logging.WARNING)
+    try:
+        dag = PC(show_progress=False).fit(df_service).causal_graph_
+    finally:
+        pgmpy_logger.setLevel(previous_level)
+
     nx.draw(dag, nx.circular_layout(dag), with_labels=True, arrowsize=20, node_size=1500,
             node_color=['#a1b2ff', '#c46262', '#a1b2ff'])
     plt.show()
