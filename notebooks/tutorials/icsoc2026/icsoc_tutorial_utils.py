@@ -163,21 +163,40 @@ def train_gaussian_processes(df: pd.DataFrame, n_iterations: int, n_splits: int)
 
 # ---------------------------------------------------------------- Plan
 
+# Units of the SLO variables; data_quality is the frame resolution in px for QR and CV, PC has no common unit
+SLO_UNITS = {ServiceVar.COST: 'cores', ServiceVar.PERFORMANCE: 'items/s'}
+DATA_QUALITY_UNITS = {ServiceType.QR: 'px', ServiceType.CV: 'px'}
+
+
+def _format_slo_target(var: ServiceVar, largest: float, weight: float, service_type: ServiceType) -> str:
+    unit = DATA_QUALITY_UNITS.get(service_type, '') if var == ServiceVar.QUALITY else SLO_UNITS[var]
+    value = f"{largest:.0f} {unit}".strip()
+    # Fewer cores are better: fulfillment grows as the cores fall below the largest observed value
+    target = f"as few as possible of {value}" if var == ServiceVar.COST else f"≥ {value}"
+    return f"{target} ({weight:.0%} weight)"
+
+
 def slo_example_table(df_preprocessed: pd.DataFrame, slos: List[SloSet],
-                      service_type: ServiceType = ServiceType.QR) -> pd.DataFrame:
-    """Weights of each SLO set and the SLO fulfillment of the first observed state of `service_type` under each set."""
+                      service_type: ServiceType = ServiceType.QR) -> None:
+    """Displays the SLO targets of each set, then the first observed state of `service_type` and its fulfillment."""
     # (min, max) of each variable over all observed states; the max is the "largest observed value" of the SLO fulfillment
     bounds = get_empirical_variable_bounds(df_preprocessed)[service_type]
 
+    targets = pd.DataFrame({
+        q.name: {f"SLO target for {v.value}": _format_slo_target(v, bounds[v][1], w, service_type)
+                 for v, w in q.value.items()}
+        for q in slos
+    })
+
     row = df_preprocessed[df_preprocessed['service_type'] == service_type.value].iloc[0]
     state = {v: float(row[v.value]) for v in [ServiceVar.COST, ServiceVar.QUALITY, ServiceVar.PERFORMANCE]}
-    print(f"Observed {short_name(service_type.value)} state:", {v.value: round(x, 2) for v, x in state.items()})
+    observed = pd.DataFrame([{
+        **{v.value: round(x, 2) for v, x in state.items()},
+        **{f"SLO fulfillment ({q.name})": round(calculate_weighted_SLO_F(state, q.value, bounds), 3) for q in slos},
+    }], index=[f"observed {short_name(service_type.value)} state"])
 
-    return pd.DataFrame({
-        q.name: {**{f"weight of {v.value}": w for v, w in q.value.items()},
-                 "SLO fulfillment of the state": calculate_weighted_SLO_F(state, q.value, bounds)}
-        for q in slos
-    }).round(3)
+    display(targets)
+    display(observed)
 
 
 def count_training_samples(model: RASK.RASK, s: ServiceType) -> int:
